@@ -105,7 +105,7 @@ $("aiGenerateBtn").onclick=async()=>{
  $("aiGenerateBtn").disabled=true;$("renderStatus").textContent="Submitting secure AI video request…";
  $("preview").innerHTML='<div><h3>Creating your AI video…</h3><p class="muted">This may take several minutes. Keep this page open.</p></div>';
  try{
-  const submitted=await supabaseClient.functions.invoke("videopilot-generate",{body:{action:"submit",prompt:scenePrompt.slice(0,1490),duration,aspect_ratio:ratio,name:title.slice(0,80)}});
+  const submitted=await supabaseClient.functions.invoke("videopilot-generate",{body:{action:"submit",prompt:scenePrompt.slice(0,1500),duration,aspect_ratio:ratio,name:title.slice(0,80)}});
   if(submitted.error)throw new Error(submitted.error.message||"Could not contact the video generator.");
   if(submitted.data?.error)throw new Error(submitted.data.error);
   const requestId=submitted.data?.project_id;if(!requestId)throw new Error("Magic Hour did not return a project ID.");
