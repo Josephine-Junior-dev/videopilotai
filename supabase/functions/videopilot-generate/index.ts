@@ -39,7 +39,7 @@ Deno.serve(async (req) => {
     const action = String(body.action || "");
     if (action === "submit") {
       const prompt = String(body.prompt || "").trim();
-      if (!prompt || prompt.length > 1500) return json({ error: "Video prompt must be between 1 and 1,500 characters." }, 400);
+      if (!prompt || prompt.length > 5000) return json({ error: "Video prompt must be between 1 and 5,000 characters." }, 400);
       const duration = Number(body.duration) === 5 ? 5 : 10;
       const aspect = ["9:16", "1:1", "16:9"].includes(String(body.aspect_ratio)) ? String(body.aspect_ratio) : "9:16";
       const name = String(body.name || "VideoPilot AI advert").slice(0, 80);
