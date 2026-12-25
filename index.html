@@ -105,10 +105,10 @@ $("aiGenerateBtn").onclick=async()=>{
  $("aiGenerateBtn").disabled=true;$("renderStatus").textContent="Submitting secure AI video request…";
  $("preview").innerHTML='<div><h3>Creating your AI video…</h3><p class="muted">This may take several minutes. Keep this page open.</p></div>';
  try{
-  const submitted=await supabaseClient.functions.invoke("videopilot-generate",{body:{action:"submit",prompt:scenePrompt.slice(0,5000),duration,aspect_ratio:ratio,name:title.slice(0,80)}});
+  const submitted=await supabaseClient.functions.invoke("videopilot-generate",{body:{action:"submit",prompt:scenePrompt.slice(0,4000),duration,aspect_ratio:ratio,name:title.slice(0,80)}});
   if(submitted.error)throw new Error(submitted.error.message||"Could not contact the video generator.");
   if(submitted.data?.error)throw new Error(submitted.data.error);
-  const requestId=submitted.data?.project_id;if(!requestId)throw new Error("Magic Hour did not return a project ID.");
+  const requestId=submitted.data?.project_id;if(!requestId)throw new Error("JSON2Video did not return a reel ID.");
   let complete=false;
   for(let i=0;i<120;i++){
    await sleep(5000);
@@ -116,9 +116,9 @@ $("aiGenerateBtn").onclick=async()=>{
    if(check.error)throw new Error(check.error.message||"Could not check video status.");
    if(check.data?.error)throw new Error(check.data.error);
    const status=String(check.data?.status||"queued").toLowerCase();
-   $("renderStatus").textContent="Magic Hour status: "+status.replaceAll("_"," ")+"…";
-   if(status==="complete"){complete=true;break}
-   if(status==="error"||status==="canceled")throw new Error(check.data?.message||"Magic Hour could not generate this video. Check your credits and try again.");
+   $("renderStatus").textContent="JSON2Video status: "+status.replaceAll("_"," ")+"…";
+   if(status==="done"){complete=true;break}
+   if(status==="error")throw new Error(check.data?.message||"JSON2Video could not generate this video. Check your credits and try again.");
   }
   if(!complete)throw new Error("Generation is taking longer than expected. Your request may still be processing; try again later.");
   const result=await supabaseClient.functions.invoke("videopilot-generate",{body:{action:"result",project_id:requestId}});
@@ -126,7 +126,7 @@ $("aiGenerateBtn").onclick=async()=>{
   if(result.data?.error)throw new Error(result.data.error);
   aiVideoUrl=result.data?.video_url;
   if(!aiVideoUrl)throw new Error("The provider completed the request but returned no video URL.");
-  $("preview").innerHTML='<video controls playsinline style="width:100%;max-height:520px;border-radius:10px" src="'+aiVideoUrl+'"></video><p class="small muted">AI-generated MP4 · Magic Hour LTX 2.5 · 480p</p>';
+  $("preview").innerHTML='<video controls playsinline style="width:100%;max-height:520px;border-radius:10px" src="'+aiVideoUrl+'"></video><p class="small muted">AI-generated MP4 · JSON2Video</p>';
   $("downloadBtn").disabled=false;$("saveBtn").disabled=true;
   $("renderStatus").textContent="Your real AI-generated MP4 is ready. Use Download video to open it.";
   toast("Your AI video is ready!");
