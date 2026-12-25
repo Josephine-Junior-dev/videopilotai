@@ -72,7 +72,6 @@ Deno.serve(async (req) => {
           language: "en",
           format,
           length,
-          voice: "auto",
           pictures: "auto",
           style: "realistic",
           music: "auto",
