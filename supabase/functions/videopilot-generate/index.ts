@@ -53,7 +53,7 @@ Deno.serve(async (req) => {
           resolution: "480p",
           end_seconds: duration,
           aspect_ratio: aspect,
-          audio: false,
+          audio: true,
           style: { prompt },
         }),
       });
