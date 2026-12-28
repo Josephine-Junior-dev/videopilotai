@@ -107,7 +107,7 @@ $("aiGenerateBtn").onclick=async()=>{
  try{
   const submitted=await supabaseClient.functions.invoke("videopilot-generate",{body:{action:"submit",prompt:scenePrompt.slice(0,4000),duration,aspect_ratio:ratio,name:title.slice(0,80)}});
   if(submitted.error)throw new Error(submitted.error.message||"Could not contact the video generator.");
-  if(submitted.data?.error)throw new Error(submitted.data.error);
+  if(submitted.data?.error){const detail=submitted.data?.provider_details?JSON.stringify(submitted.data.provider_details):"";throw new Error(submitted.data.error+(submitted.data?.provider_status?" (HTTP "+submitted.data.provider_status+")":"")+(detail?" — "+detail:""));}
   const requestId=submitted.data?.project_id;if(!requestId)throw new Error("JSON2Video did not return a reel ID.");
   let complete=false;
   for(let i=0;i<120;i++){
@@ -118,7 +118,7 @@ $("aiGenerateBtn").onclick=async()=>{
    const status=String(check.data?.status||"queued").toLowerCase();
    $("renderStatus").textContent="JSON2Video status: "+status.replaceAll("_"," ")+"…";
    if(status==="done"){complete=true;break}
-   if(status==="error")throw new Error(check.data?.message||"JSON2Video could not generate this video. Check your credits and try again.");
+   if(status==="error"){const detail=check.data?.message||check.data?.stage||JSON.stringify(check.data?.warnings||[])||"No provider error details returned.";throw new Error("JSON2Video render failed: "+detail+" (stage: "+(check.data?.stage||"unknown")+")");}
   }
   if(!complete)throw new Error("Generation is taking longer than expected. Your request may still be processing; try again later.");
   const result=await supabaseClient.functions.invoke("videopilot-generate",{body:{action:"result",project_id:requestId}});
